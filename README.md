@@ -4,7 +4,7 @@ BoatSafety is an embedded systems course project for a model boat. An ESP32 read
 
 ![Top view of the assembled BoatSafety prototype with the water tray, float switches, pump hose and electronics enclosure](docs/media/boat-prototype.jpg)
 
-[Watch the 11-second bench demo](docs/media/bench-demo.mp4) · [KiCad project and connector map](hardware/)
+[Watch the 11-second bench demo](docs/media/bench-demo.mp4) · [KiCad project and connector map](hardware/) · [Mechanical CAD and PLA print files](mechanical/)
 
 ## How it works
 
@@ -44,4 +44,3 @@ Software checks use controlled inputs. The model and thresholds are for a course
 ## Project credit
 
 Developed as a group project for the Embedded Systems Design course at the University of Information Technology, VNU-HCM. Portfolio repository maintained by Nguyen Trung Kien. The first commits import the course prototype, followed by changes made to make it build and test from a fresh clone. Third-party notices remain with the bundled assets and KiCad libraries.
-
