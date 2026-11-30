@@ -1,0 +1,15 @@
+.pio/
+.vscode/
+node_modules/
+__pycache__/
+.env
+.env.*
+dashboard/data/
+dashboard/backups/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.kicad_prl
+*-backups/
+*.lck
