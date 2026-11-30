@@ -16,3 +16,14 @@ jobs:
       - name: Run C++ and dashboard tests
         run: python3 scripts/check.py
 
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PlatformIO
+        run: |
+          python3 -m venv "$RUNNER_TEMP/boatsafety-pio"
+          "$RUNNER_TEMP/boatsafety-pio/bin/python" -m pip install platformio==6.2.0
+      - name: Build boat and shore firmware
+        run: '"$RUNNER_TEMP/boatsafety-pio/bin/pio" run -d esp32_test -e esp32dev -e shore'
