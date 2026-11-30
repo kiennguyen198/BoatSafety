@@ -1,0 +1,41 @@
+﻿Connector,Purpose,Pad,Net,Note
+J1,5V INPUT,1,5V_IN,Purchased DC5525 adapter feeds this terminal; verify +/-.
+J1,5V INPUT,2,GND,Purchased DC5525 adapter feeds this terminal; verify +/-.
+J2,PANEL POWER SWITCH,1,5V_IN,External KCD1 switch in series with +5V. R5: no fuse on board; adapter short-circuit protection only.
+J2,PANEL POWER SWITCH,2,5V_SYS,External KCD1 switch in series with +5V. R5: no fuse on board; adapter short-circuit protection only.
+J4,LOW,1,LOW_N,
+J4,LOW,2,GND,
+J5,HIGH,1,HIGH_N,
+J5,HIGH,2,GND,
+J6,SOS,1,SOS_N,
+J6,SOS,2,GND,
+J8,LORA: 3V3 G SCK MISO MOSI CS RST DIO0,1,ESP_3V3,ESP32 3V3 supply; carrier order differs from module header. Verify RF-peak voltage/load.
+J8,LORA: 3V3 G SCK MISO MOSI CS RST DIO0,2,GND,ESP32 3V3 supply; carrier order differs from module header. Verify RF-peak voltage/load.
+J8,LORA: 3V3 G SCK MISO MOSI CS RST DIO0,3,LORA_SCK,ESP32 3V3 supply; carrier order differs from module header. Verify RF-peak voltage/load.
+J8,LORA: 3V3 G SCK MISO MOSI CS RST DIO0,4,LORA_MISO,ESP32 3V3 supply; carrier order differs from module header. Verify RF-peak voltage/load.
+J8,LORA: 3V3 G SCK MISO MOSI CS RST DIO0,5,LORA_MOSI,ESP32 3V3 supply; carrier order differs from module header. Verify RF-peak voltage/load.
+J8,LORA: 3V3 G SCK MISO MOSI CS RST DIO0,6,LORA_CS,ESP32 3V3 supply; carrier order differs from module header. Verify RF-peak voltage/load.
+J8,LORA: 3V3 G SCK MISO MOSI CS RST DIO0,7,LORA_RST,ESP32 3V3 supply; carrier order differs from module header. Verify RF-peak voltage/load.
+J8,LORA: 3V3 G SCK MISO MOSI CS RST DIO0,8,LORA_DIO0,ESP32 3V3 supply; carrier order differs from module header. Verify RF-peak voltage/load.
+J9,GY-521: VCC G SCL SDA AD0,1,ESP_3V3,Keep the MPU breakout external; INT/XDA/XCL not wired.
+J9,GY-521: VCC G SCL SDA AD0,2,GND,Keep the MPU breakout external; INT/XDA/XCL not wired.
+J9,GY-521: VCC G SCL SDA AD0,3,I2C_SCL,Keep the MPU breakout external; INT/XDA/XCL not wired.
+J9,GY-521: VCC G SCL SDA AD0,4,I2C_SDA,Keep the MPU breakout external; INT/XDA/XCL not wired.
+J9,GY-521: VCC G SCL SDA AD0,5,GND,Keep the MPU breakout external; INT/XDA/XCL not wired.
+J10,GPS: 3V3 TX GND,1,ESP_3V3,R5 17/11: GPS VCC = 3V3 like the working demo wiring; safe with or without the breakout regulator. RX not connected.
+J10,GPS: 3V3 TX GND,2,GPS_TX,R5 17/11: GPS VCC = 3V3 like the working demo wiring; safe with or without the breakout regulator. RX not connected.
+J10,GPS: 3V3 TX GND,3,GND,R5 17/11: GPS VCC = 3V3 like the working demo wiring; safe with or without the breakout regulator. RX not connected.
+J11,DHT11: 3V3 DATA GND,1,ESP_3V3,3-pin module already tested. No additional pull-up if module has one.
+J11,DHT11: 3V3 DATA GND,2,TEMP_DQ,3-pin module already tested. No additional pull-up if module has one.
+J11,DHT11: 3V3 DATA GND,3,GND,3-pin module already tested. No additional pull-up if module has one.
+J12,MQ-2: 5V AO GND,1,5V_SYS,
+J12,MQ-2: 5V AO GND,2,MQ_AO_RAW,
+J12,MQ-2: 5V AO GND,3,GND,
+J13,MOSFET DC INPUT,1,5V_SYS,
+J13,MOSFET DC INPUT,2,GND,
+J14,MOSFET TRIG / GND,1,PUMP_EN,
+J14,MOSFET TRIG / GND,2,GND,
+J17,PASSIVE BUZZER + / -,1,BUZZ_PLUS,User decision N10: GPIO13 -> 120R -> buzzer -> GND. Buzzer type/current not yet measured.
+J17,PASSIVE BUZZER + / -,2,GND,User decision N10: GPIO13 -> 120R -> buzzer -> GND. Buzzer type/current not yet measured.
+J18,LED + / -,1,LED_A,
+J18,LED + / -,2,GND,
