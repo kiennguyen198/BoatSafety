@@ -1,1 +1,6 @@
 * text=auto eol=lf
+
+# Preserve CAD export bytes; avoid line diffs for large STEP files.
+*.step binary
+*.stl binary
+*.dxf binary

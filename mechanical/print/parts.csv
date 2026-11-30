@@ -1,0 +1,24 @@
+﻿File STL,So luong,X mm,Y mm,Z mm
+box_base.stl,1,129.4,168.0,67.0
+box_lid.stl,1,119.0,144.0,6.2
+deck_1.stl,1,186.2,188.8,2.4
+deck_2.stl,1,149.6,188.8,2.4
+deck_3.stl,1,104.89,170.76,2.4
+float_bracket_high.stl,1,36.4,13.0,18.0
+float_bracket_low.stl,1,36.4,23.0,18.0
+hull_1_stern.stl,1,169.8,196.0,60.0
+hull_2_mid.stl,1,159.6,196.0,60.0
+hull_3_bow.stl,1,119.8,187.21,60.0
+jack_cradle.stl,1,16.0,38.0,10.0
+life_ring.stl,2,28.0,28.0,3.9
+rail_port.stl,1,128.0,37.4,4.0
+rail_starboard.stl,1,128.0,37.4,4.0
+rim_1.stl,1,169.8,196.0,3.0
+rim_2.stl,1,159.6,196.0,3.0
+rim_3.stl,1,119.8,187.21,3.0
+roof_visor.stl,1,43.0,108.0,2.4
+rub_rail.stl,4,84.0,7.0,3.6
+splice_a.stl,1,24.0,70.0,3.0
+splice_b.stl,1,24.0,70.0,3.0
+tray_bezel.stl,1,172.0,142.0,2.6
+wheelhouse.stl,1,49.0,100.0,38.0
