@@ -47,9 +47,9 @@ Water is discharged through the hose into a collection bottle. The clip does not
 
 ### Dashboard alert scenarios – simulation (39 s)
 
-https://github.com/user-attachments/assets/a6926f7d-8d4b-4743-bc36-43fb22c5cec0
+https://github.com/user-attachments/assets/000e8c67-79b1-4040-9df9-a9e18d1299f2
 
-[Original video file](docs/media/alert-simulation.mp4)
+[Original video file](docs/media/alert-simulation.mp4) · [Browser-compatible H.264 copy](docs/media/alert-simulation-web.mp4)
 
 Controlled, simulated messages demonstrate high water, attitude and fire-warning states. No physical fire or capsize test is implied.
 
@@ -147,7 +147,7 @@ pio run -d esp32_test -e esp32dev -e shore
 node dashboard/server.mjs
 ```
 
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173) create a local account, and connect the shore ESP32 at 115200 baud. Flash each target with its corresponding PlatformIO environment after checking the board and port.
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173), create a local account, and connect the shore ESP32 at 115200 baud. Flash each target with its corresponding PlatformIO environment after checking the board and port.
 
 The [GitHub Actions workflow](https://github.com/kiennguyen198/BoatSafety/actions/runs/46354901031) passed the C++/JavaScript software checks and builds of both firmware targets. Host tests exercise controlled inputs and the BS6/JSON contract; they are distinct from physical validation.
 
