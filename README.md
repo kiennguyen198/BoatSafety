@@ -1,46 +1,166 @@
 # BoatSafety
 
-BoatSafety is an embedded systems course project for a model boat. An ESP32 reads two float switches, an MPU6050, an MQ-2, a DHT11 and a GPS receiver. It controls the pump and local alarm, and sends telemetry to a shore station over point-to-point LoRa at 433 MHz.
+**Embedded safety monitoring and alerting for a near-shore model boat.** A course prototype using two ESP32 nodes, point-to-point LoRa, a custom PCB, a 3D-printed hull and a local monitoring dashboard.
 
-![Top view of the assembled BoatSafety prototype with the water tray, float switches, pump hose and electronics enclosure](docs/media/boat-prototype.jpg)
+[![Software checks](https://github.com/kiennguyen198/BoatSafety/actions/workflows/check.yml/badge.svg)](https://github.com/kiennguyen198/BoatSafety/actions/workflows/check.yml)
 
-[Watch the 11-second bench demo](docs/media/bench-demo.mp4) · [KiCad project and connector map](hardware/) · [Mechanical CAD and PLA print files](mechanical/)
+<p align="center"><img src="docs/media/boat-side-photo.jpg" alt="Assembled PLA model boat with cabin, electronics box and stern water compartment" width="720"></p>
+<p align="center"><em>Assembled prototype: printed hull and cabin, electronics compartment, water tray and pump.</em></p>
 
-## How it works
+[Demo](#demo) · [Architecture](#system-architecture) · [Firmware](#firmware-and-alert-logic) · [Hardware](#pcb-and-electronics) · [CAD](#mechanical-design) · [Dashboard](#shore-dashboard) · [Build and test](#build-and-test)
 
-    Sensors → boat ESP32 → LoRa → shore ESP32 → USB Serial → local dashboard
-                  └→ pump, LED and buzzer
+## Project overview
 
-- **Water:** In AUTO mode, either float can command the pump on. The higher float can raise a separate warning. With the boat near level, a wet high float and dry low float indicate inconsistent inputs. The dashboard displays the pump command.
-- **Motion:** The boat filters accelerometer readings and requires a sustained heel before alerting. A different threshold clears the alert so it does not flicker near the trigger angle.
-- **Link:** The shore ESP32 decodes BS6 and sends newline-delimited JSON over USB. The dashboard shows stale and lost telemetry, keeps an event history, and exports CSV. Local pump and alarm logic runs on the boat.
+- Monitor water ingress with two float switches, attitude with MPU6050, gas/smoke indication with MQ-2, temperature with DHT11, GPS location and an SOS input.
+- Automatically command a 5 V pump when either float is wet; indicate warnings locally with an LED and critical alarms with a buzzer.
+- Send telemetry to a fixed shore receiver over 433 MHz point-to-point LoRa (not LoRaWAN). Local actuation continues without the shore link.
 
-## Run
+This is an educational model for one boat, one water compartment and one shore station. It is not a certified maritime safety device.
 
-Requires Node.js 24+, Python 3 and a C++17 compiler available as `g++` or `$CXX`. PlatformIO is required for firmware builds. To run the host checks without the boat or radio:
+## Demo
 
-~~~sh
-python scripts/check.py
-~~~
+Three bench clips show the assembled prototype and a separate recording demonstrates the dashboard using simulated telemetry. Simulated alerts are not evidence of physical sensor activation.
 
-Build the two firmware targets:
+### Bench highlights (11 s)
 
-~~~sh
-pio run -d esp32_test -e esp32dev -e shore
-~~~
+https://github.com/user-attachments/assets/8e23ed34-4031-451e-98c5-d66e6c105f0d
 
-`esp32dev` is the boat and `shore` is the receiver. Use the corresponding PlatformIO environment when flashing each board. Start the dashboard locally with `node dashboard/server.mjs`, open `http://127.0.0.1:4173` in a Chromium browser with Web Serial, create a local account and connect the shore ESP32 at 115200 baud.
+[Original video file](docs/media/bench-demo.mp4)
 
-## Bench evidence
+Existing overview of sustained-heel warning, SOS display and pump discharge. The short montage is not a measured end-to-end timing test.
 
-| Observed on the prototype | Still to measure |
+### Sustained heel – physical bench test (19 s)
+
+https://github.com/user-attachments/assets/9634d255-03e8-4f3c-91a7-735d58a6c0ed
+
+[Original video file](docs/media/heel-alert-bench.mp4)
+
+The model is held at an angle and the dashboard shows the sustained-heel warning.
+
+### Water discharge – physical bench test (15 s)
+
+https://github.com/user-attachments/assets/e08b1f44-6892-4dc8-8242-213e2bccf551
+
+[Original video file](docs/media/pump-discharge-bench.mp4)
+
+Water is discharged through the hose into a collection bottle. The clip does not establish the full automatic float-to-pump start/stop cycle.
+
+### Dashboard alert scenarios – simulation (39 s)
+
+https://github.com/user-attachments/assets/a6926f7d-8d4b-4743-bc36-43fb22c5cec0
+
+[Original video file](docs/media/alert-simulation.mp4)
+
+Controlled, simulated messages demonstrate high water, attitude and fire-warning states. No physical fire or capsize test is implied.
+
+## System architecture
+
+<p align="center"><img src="docs/diagrams/architecture.svg" alt="Block diagram showing independent local boat control and one-way LoRa telemetry to shore dashboard" width="900"></p>
+<p align="center"><em>Boat-side decisions remain independent of the radio and web connection.</em></p>
+
+[Editable draw.io architecture](docs/diagrams/architecture.drawio) · [ESP32 firmware](esp32_test/) · [Dashboard source](dashboard/)
+
+| Subsystem | Implementation |
 | --- | --- |
-| A held heel triggered a warning on the shore dashboard. | False alerts in real waves and detection latency. |
-| The SOS button lit the boat indicator and the request appeared on the dashboard. | Delivery reliability at different shore distances. |
-| Water left the tray through the pump hose into a bottle. | Flow rate, supply voltage during pump startup and the complete automatic start/stop cycle. |
+| Boat node | ESP32, dual floats, MPU6050, MQ-2, DHT11, GPS and SOS; pump driver, LED, buzzer. |
+| Wireless link | Two SX1278 modules, 433 MHz, SF7, 125 kHz bandwidth, CRC. BS6 has 27 fields. |
+| Shore node | ESP32 decodes telemetry; newline-delimited JSON v1 through USB Serial at 115200 baud. |
+| Monitoring | Local Node.js / browser dashboard; alerts, sensor status, event history and CSV export. |
 
-Software checks use controlled inputs. The model and thresholds are for a course prototype.
+Nominal telemetry interval is 2 s, with early transmissions on important state changes. A missing GPS fix does not block other telemetry or SOS.
+
+## Firmware and alert logic
+
+<p align="center"><img src="docs/diagrams/firmware-flow.svg" alt="Firmware flowchart of sensor read, filter, alert engine, output, BS6 packet transmission and loop" width="900"></p>
+<p align="center"><em>Simplified control flow, based on the final BS6 firmware.</em></p>
+
+[Editable draw.io flowchart](docs/diagrams/firmware-flow.drawio) · [Alert engine](esp32_test/include/alert_engine.h) · [Packet codec](esp32_test/include/demo_protocol.h)
+
+### Automatic pump (AUTO)
+
+| LOW float | HIGH float | Pump command | Interpretation |
+| --- | --- | --- | --- |
+| Dry | Dry | OFF | Normal water level |
+| Wet | Dry | ON | Water detected |
+| Wet | Wet | ON | High-water warning after confirmation |
+| Dry | Wet | ON | Inconsistent floats when level attitude is confirmed; otherwise prioritize high water |
+
+The pump state shown on the dashboard is a GPIO command, not measured flow feedback. The system can raise a warning if high water persists with the pump commanded ON for 60 s.
+
+### Alert rules
+
+| Alert | Activation condition (prototype thresholds) |
+| --- | --- |
+| High water | HIGH float wet for 2 s, except confirmed contradictory level inputs. |
+| Float inconsistency | HIGH wet, LOW dry, and level attitude confirmed for 3 s. |
+| Sustained heel | Filtered heel ≥20° to the same side for 5 s; clears below 15° for 2 s. |
+| Suspected capsize | Filtered inclination ≥75° for 3 s; clears below 60° for 3 s. |
+| Suspected smoke / fire | MQ-2 raw ADC >700 for smoke; ≥1,000 with DHT11 ≥45°C for suspected fire, confirmed over two readings after MQ-2 warm-up. |
+| SOS | Button press latches a local and transmitted alert until locally cleared or rebooted. |
+
+Thresholds are model-demo settings, not calibrated hazard limits. Sensor validity, filtering, confirmation time and hysteresis help reduce short-motion false alarms.
+
+## PCB and electronics
+
+| KiCad copper layers (top and bottom) | Fabricated two-layer carrier PCB |
+| --- | --- |
+| <img src="docs/media/carrier-copper-layers.png" alt="KiCad top and bottom copper layer drawings" width="430"> | <img src="docs/media/carrier-fabricated-board.jpg" alt="Actual fabricated green PCB before soldering" width="430"> |
+
+Custom 80 × 75 mm carrier PCB for the ESP32 and peripheral connectors. The PCB is fabricated; the 5 V pump is commanded through an external MOSFET driver. The MQ-2 analog input is scaled by a divider before the ESP32 ADC.
+
+[KiCad project](hardware/) · [Connector map](hardware/connector_map.csv) · [Full schematic image](docs/media/carrier-schematic.png)
+
+<p align="center"><img src="docs/media/boat-controls-and-water-tray.jpg" alt="Close-ups of actual local controls and stern water tray with two floats and pump" width="870"></p>
+<p align="center"><em>Boat controls, dual-height float switches and pump assembly.</em></p>
+
+## Mechanical design
+
+| Dry-fit of the printed model | Printed hull, enclosure and components |
+| --- | --- |
+| <img src="mechanical/assembly/dry-fit.png" alt="Dry-fitted PLA hull and electronics enclosure" width="430"> | <img src="mechanical/assembly/printed-parts.png" alt="PLA parts laid out for assembly" width="430"> |
+
+<p align="center"><img src="mechanical/assembly/slicer-plates.png" alt="Nine slicer plates laid out for fabrication" width="800"></p>
+<p align="center"><em>23 STL models for 27 PLA pieces, arranged on nine print plates.</em></p>
+
+The hull uses three printed sections, joined by splice plates and M3 fasteners. A 150 × 120 × 60 mm removable acrylic tray at the stern holds both floats and the pump. A separate 3 mm tray-cutting option is available.
+
+[Mechanical design files](mechanical/) · [Full STEP assembly](mechanical/step/boat-assembly.step) · [STL print ZIP](mechanical/print/boatsafety-pla-stl.zip) · [Acrylic cutting pattern / drawing](mechanical/tray/)
+
+## Shore dashboard
+
+<p align="center"><img src="docs/media/dashboard-simulated-alert.png" alt="Dashboard showing a clearly labeled simulated suspected-fire warning in Vietnamese" width="900"></p>
+<p align="center"><em>Example interface with SIMULATED telemetry, not a physical-fire test.</em></p>
+
+- Separate indicators for USB connection, boat telemetry freshness and GPS fix; telemetry is stale after 6 s and lost after 15 s.
+- Live visualization of float states, pump command, roll/pitch, temperature, smoke ADC, alert flags and valid GPS location when available; RSSI/SNR and last reception.
+- Local event history and CSV export. The shore Node.js server provides the dashboard and local storage. The dashboard shows BS6 boat decisions rather than calculating them again from raw values.
+
+## Build and test
+
+Requirements: Python 3, C++17 compiler (g++ or $CXX), Node.js 24+, PlatformIO and a Chromium browser with Web Serial support.
+
+```sh
+git clone https://github.com/kiennguyen198/BoatSafety.git
+cd BoatSafety
+python scripts/check.py
+pio run -d esp32_test -e esp32dev -e shore
+node dashboard/server.mjs
+```
+
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173) create a local account, and connect the shore ESP32 at 115200 baud. Flash each target with its corresponding PlatformIO environment after checking the board and port.
+
+The [GitHub Actions workflow](https://github.com/kiennguyen198/BoatSafety/actions/runs/46354901031) passed the C++/JavaScript software checks and builds of both firmware targets. Host tests exercise controlled inputs and the BS6/JSON contract; they are distinct from physical validation.
+
+## Bench evidence and next steps
+
+| Observed or verified | Remaining verification |
+| --- | --- |
+| Two-layer PCB fabricated; model hull and tray assembled. | Power rail behavior at pump startup, repeatable electrical and water-seal tests. |
+| Sustained-heel warning shown on shore dashboard. | False-alert rate in real waves and measured response latency. |
+| Water discharged through hose into a bottle. | Complete automatic float-to-pump start/stop cycle and measured flow. |
+| SOS state shown in bench montage. | Repeat synchronized SOS press-to-receive test; measure delivery and latency. |
+| Software checks and both firmware builds passed. | Outdoor GPS fix and distance-dependent LoRa delivery; buoyancy and hull leak rate. |
 
 ## Project credit
 
-Developed as a group project for the Embedded Systems Design course at the University of Information Technology, VNU-HCM. Portfolio repository maintained by Nguyen Trung Kien. The first commits import the course prototype, followed by changes made to make it build and test from a fresh clone. Third-party notices remain with the bundled assets and KiCad libraries.
+Group course project for Embedded Systems Design (CE224), University of Information Technology, VNU-HCM. Portfolio repository maintained by Nguyen Trung Kien. The first commits import the course prototype, followed by reproducible build/test improvements. Third-party notices remain with their respective assets and KiCad libraries.
